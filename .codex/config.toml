@@ -1,6 +1,17 @@
 [mcp_servers.kaggle_board]
 command = "uv"
-args = ["run", "--locked", "--extra", "mcp", "kaggle-board-mcp"]
+args = ["run", "--locked", "--no-default-groups", "--extra", "mcp", "kaggle-board-mcp"]
 cwd = "."
 env_vars = ["KAGGLE_BOARD_URL", "KAGGLE_BOARD_STATE", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"]
 startup_timeout_sec = 60
+
+[mcp_servers.kaggle]
+command = "uv"
+args = ["run", "--locked", "--no-default-groups", "--extra", "mcp", "--extra", "kaggle", "kaggle-research-mcp"]
+cwd = "."
+env_vars = [
+  "KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY", "KAGGLE_CONFIG_DIR",
+  "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "SSL_CERT_FILE", "SSL_CERT_DIR",
+]
+startup_timeout_sec = 60
+tool_timeout_sec = 60

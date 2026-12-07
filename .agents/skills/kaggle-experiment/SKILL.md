@@ -1,9 +1,10 @@
 ---
 name: kaggle-experiment
-description: Work on a Kaggle experiment Issue, prepare an implementation or review handoff, or record its outcome on the task board.
+description: Start research from a Kaggle competition URL, prepare an experiment Issue, or implement, review, and record an existing experiment.
 ---
 
-1. Start with the Issue ref (`owner/repo#number`). Read the Issue with `gh issue view` and select only the fields relevant to the request. Use `board_issue` for the latest handoff when the MCP tool is available. Use `board_summary` for a board-wide status question.
-2. Preserve the Issue's baseline, dataset key, split, metric, and acceptance criteria. Flag a missing condition when it would change how results are compared. Use a separate worktree for implementation and commit before handing off a review or running a remote experiment.
-3. For delegation or cross-agent review, pass the short handoff and use the review criteria in `../../../docs/agent-workflow.md`. Keep one agent responsible for edits to each worktree.
-4. When a milestone changes the next action, update the corresponding board card with `uv run --locked kaggle-board --remote set` for the configured Worker, or `uv run --locked kaggle-board set` for a local board. Keep verified comparisons and decisions in the Issue. Treat Kaggle submissions, GPU rental actions, and GitHub writes as separately authorized operations.
+1. For a competition URL, use `kaggle_competition_intake` or `uv run --locked --no-default-groups --extra kaggle kaggle-intake <url>`. Confirm rules and metric on Kaggle. For prior art, use `kaggle_solutions_search` to select a few relevant source links from Kaggle Solutions, then read the original write-ups or notebooks. Record the applicable idea and original URL, and draft the Issue using `../../../docs/competition-start.md`.
+2. For an existing Issue (`owner/repo#number`), use `gh issue view` with the relevant fields. Use `board_issue` for its latest handoff and `board_summary` for board-wide status.
+3. Preserve the Issue's baseline, dataset key, split, metric, and acceptance criteria. Flag gaps that would change the comparison. Use a separate worktree and commit before handing off a review or running a remote experiment.
+4. Generate cross-agent review context with `kaggle-handoff`. Use a single independent reviewer only when the change warrants it. Pass the exact revisions and short evidence refs. Use `../../../docs/agent-workflow.md` for the review checklist.
+5. When a milestone changes the next action, update the configured board with `uv run --locked kaggle-board --remote set` or `uv run --locked kaggle-board set` for a local board. Keep verified comparisons and decisions in the Issue. Treat Kaggle submissions, GPU rental actions, and GitHub writes as separately authorized operations.

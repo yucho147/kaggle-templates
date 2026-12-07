@@ -35,6 +35,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: references
+    attributes:
+      label: 参考にする解法と比較条件
+      description: 元の Write-up や Notebook へのリンクと、今回試す工夫を記録します。
+  - type: textarea
     id: results
     attributes:
       label: 結果と判断

@@ -10,7 +10,7 @@ Issue の本文が必要なときは `gh` で対象を1件に絞る。進捗や�
 gh issue view 36 --repo owner/repo --json number,title,body,url
 ```
 
-1つの Issue に worktree を1つ用意し、編集担当を1人にする。Codex または Claude Code のどちらが実装してもよい。別のサブエージェントに委ねる作業は、独立レビューやデータ分割の調査など、質問と返却物が明確な単位にする。レビュー担当が必要なときは Codex の `experiment_reviewer` または Claude Code の `experiment-reviewer` を指定する。[Claude Code のサブエージェント](https://code.claude.com/docs/en/sub-agents)
+1つの Issue に worktree を1つ用意し、編集担当を1人にする。Codex または Claude Code のどちらが実装してもよい。小さな設定変更は担当者1人とテストで完結させる。分割、指標、提出処理を変更する場合は、必要に応じてもう一方に独立レビューを渡す。利用する役割は Codex の `experiment_reviewer` または Claude Code の `experiment-reviewer` の1つでよい。[Claude Code のサブエージェント](https://code.claude.com/docs/en/sub-agents)
 
 引き継ぎには次の項目を使い、確認すべき証拠へ直接たどれる参照を添える。
 
@@ -22,6 +22,14 @@ head: <reviewed commit SHA>
 scope: <確認してほしい変更と評価条件>
 evidence: <テスト結果や run ID、必要ならファイルパス>
 request: <判断してほしい点と返却物>
+```
+
+コミット後に `kaggle-handoff` を使うと、base、現在の HEAD、worktree を Git から取得した JSON にできる。Issue 本文、長いログ、データ本体の代わりに、担当者とレビュー担当が同じ参照を使う。親はログや diff の全文を渡す必要がある場合だけ追加する。
+
+```bash
+uv run --locked --no-default-groups kaggle-handoff --issue 'owner/repo#36' \
+  --base origin/main --scope '検証データの分割と評価指標の変更をレビュー' \
+  --evidence '.local/runs/issue36-a/metrics.json' --evidence 'pytest: passed'
 ```
 
 Claude Code が実装した変更を Codex CLI に渡す場合は、対象の worktree で、`HEAD` が引き継いだ SHA であることを確認してからレビューする。Codex が実装した場合は同じ一式を Claude Code の `experiment-reviewer` に渡せる。修正で `head` が変わったときは、元のレビュー対象 SHA と再確認する範囲を記録する。
@@ -37,6 +45,8 @@ codex review --base "$BASE_SHA"
 - グループ・時系列・重複サンプル、fold をまたぐ前処理、テストラベル参照で評価にリークがないか。
 - 学習が指定のデータを読み、run 固有の出力先に書くか。再試行や別 worktree の作業が実行結果を壊さないか。
 - 成果物の回収と学習の成功を個別に判定できるか。問題は重要度、`file:line`、実験への影響、確認した証拠と一緒に返す。
+
+最初に対象コミット間の変更ファイルを確認し、指標・分割・成果物に関係する差分とテストだけを開く。返すのは修正が必要な指摘、検証できた項目、未確認の項目。レビューで見つけた修正は編集担当に戻す。
 
 ## 状態の保存と HTML 出力
 
@@ -64,9 +74,9 @@ HTML の雛形は `src/kaggle_template/task_board.html.j2`。配色、カード�
 
 ## MCP の起動
 
-`KAGGLE_BOARD_URL` と Cloudflare Access の認証情報を設定したシェルから、リポジトリのルートで Codex または Claude Code を起動する。ローカル JSON を読む場合は URL の代わりに `KAGGLE_BOARD_STATE` を指定する。両クライアントのプロジェクト設定は `uv run --locked --extra mcp kaggle-board-mcp` で読み取り専用の stdio サーバーを起動する。MCP に書き込み用トークンを渡す必要はない。[Codex の MCP 設定](https://learn.chatgpt.com/docs/config-file/config-reference) · [Claude Code の MCP 設定](https://code.claude.com/docs/en/mcp)
+`KAGGLE_BOARD_URL` と Cloudflare Access の認証情報を設定したシェルから、リポジトリのルートで Codex または Claude Code を起動する。ローカル JSON を読む場合は URL の代わりに `KAGGLE_BOARD_STATE` を指定する。両クライアントのプロジェクト設定は `uv run --locked --no-default-groups --extra mcp kaggle-board-mcp` で読み取り専用の stdio サーバーを起動する。[Codex の MCP 設定](https://learn.chatgpt.com/docs/config-file/config-reference) · [Claude Code の MCP 設定](https://code.claude.com/docs/en/mcp)
 
-既存の `kaggle-ai-dlc-workflow-template` からは、uv のロック、クライアント別 MCP 設定、必要時に手順を読み込む構成を採用した。隣のリポジトリの Kaggle MCP は、コンペや Notebook の調査を繰り返すときに活用できる。データ取得の保存先がそのテンプレート内に固定されているため、このテンプレートの共有キャッシュは [Vast.ai の実行設計](design.md#データを準備する処理) の契約で扱う。
+Kaggle の調査には同梱の読み取り専用 MCP を使う。起動と認証は [新しいコンペの始め方](competition-start.md#kaggle-mcp-のセットアップ) を参照。データを取得するときは [Vast.ai の実行設計](design.md#データを準備する処理) で定めた作業ツリー外の配置を使う。
 
 ## Python のチェック
 

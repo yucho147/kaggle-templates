@@ -1,6 +1,6 @@
 # Kaggle と Vast.ai の実行設計
 
-この文書では今後実装する GPU 実行のインターフェイスを定義する。実装済みの uv 環境、タスクボード、エージェント連携は [README](../README.md) を参照。
+この文書では自動 GPU 実行のインターフェイスを定義する。実装済みの CPU ベースラインと [Vast.ai の手動実行コマンド](vast-ai.md) は [README](../README.md) から参照できる。
 
 ローカル GPU がない環境で、Kaggle の実験を起案し、コードとデータを固定して Vast.ai で学習し、採用判断に必要な成果物を手元に戻すための設計案。初版は **Mac と、手動で借りる Vast.ai の GPU インスタンス1台**を使う。Issue ごとにコードを分け、Vast.ai では1台につき1 run を実行する。データは各マシンの作業ツリー外に置き、同じマシン上の run で使い回す。
 
@@ -59,12 +59,12 @@ README.md                    セットアップと実験フロー
 data/                        データマニフェストの TOML
 configs/                     学習と評価の設定の TOML
 pyproject.toml / uv.lock      Python の依存宣言とロック
-src/train.py                 学習と評価のエントリーポイント
+src/kaggle_template/train.py 学習と評価のエントリーポイント
 scripts/experiment.py        prepare / submit / status / fetch
 scripts/remote_run.py         リモートでの排他実行、状態と成果物の確定
 ```
 
-初版は1コンペにつき1リポジトリを想定する。`src/train.py` とコンペ固有の設定を入れ替えれば、データ準備・実験投入・結果回収を再利用できる。まず小さな合成データで CPU と GPU の両方から同じ入口を通し、その後に実際の Kaggle データと評価指標へ差し替える。
+初版は1コンペにつき1リポジトリを想定する。CPU の表形式ベースラインは `kaggle-train` に実装済み。モデルと設定をコンペ固有のものに差し替え、同じ引数と出力の契約で起動する。GPU 向けのモデルは CUDA 動作確認のあと、小さなデータで同じ契約を検証してから実データに広げる。
 
 ## 機能間のインターフェイス
 
@@ -85,7 +85,7 @@ flowchart LR
 | Issue | 起案者 → 実装担当 | 背景と仮説、変更範囲、比較対象 run、データキー、分割と seed、指標名と改善方向、採用条件。GPU 実行の範囲も記載する。 |
 | `data/<dataset_key>.toml` | データ準備担当 → `prepare` | `schema_version`、`dataset_key`、`source_kind`（`kaggle_dataset` または `kaggle_competition`）、`source_ref`、`files`（相対パスと SHA-256 の配列）。 |
 | `run.json` と `source.tar` | `submit` → リモート実行 | `schema_version`、`run_id`、Issue 識別子、完全な commit SHA、アーカイブ SHA-256、コミット内の設定・データマニフェスト・依存ロックの各相対パスと SHA-256、`dataset_key`、seed、イメージの digest 付き参照、`device`、実行上限秒数、回収する追加ファイルの相対パス。 |
-| 学習 CLI | リモート実行 → `src/train.py` | `--config`、`--data-dir`、`--output-dir`、`--seed`、`--device`。実行側が `dataset_key` を実パスに変換し、展開済みのレシピを読み込んで起動する。学習は渡されたデータを読み、指定の出力先に書く。成功で終了コード0、失敗で非0。 |
+| 学習 CLI | リモート実行 → `kaggle-train` | `--config`、`--data-dir`、`--output-dir`、`--seed`、`--device`。実行側が `dataset_key` を実パスに変換し、展開済みのレシピを読み込んで起動する。学習は渡されたデータを読み、指定の出力先に書く。成功で終了コード0、失敗で非0。 |
 | `output/metrics.json` | 学習 → 実行・集計側 | `schema_version`、評価指標名と値、分割ごとの値、実際に使用した split の SHA-256。CV の比較はデータと split、指標定義が一致する run 間で行う。 |
 | `status.json` と `artifacts.json` | リモート実行 → `status`・`fetch` | `status.json` に run ID、状態、UTC の開始・終了時刻、判明した終了コードと失敗理由。`artifacts.json` に相対パス、サイズ、SHA-256。`runtime.json` に実際の Python・主要ライブラリ・GPU・ドライバーの情報を記録する。 |
 | 実験結果 | 回収担当 → Issue・人間 | `run_id`、commit、データキー、split と指標、比較対象、CV 差分、成果物の参照先。提出したときは Kaggle 提出 ID・LB と、採否の理由を追記する。 |

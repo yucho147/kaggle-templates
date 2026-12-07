@@ -7,6 +7,7 @@ outputs/
 .env
 .env.*
 kaggle.json
+.kaggle/
 node_modules/
 .wrangler/
 .dev.vars*

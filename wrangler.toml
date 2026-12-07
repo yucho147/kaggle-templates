@@ -5,7 +5,7 @@ workers_dev = false
 preview_urls = false
 
 [build]
-command = "uv run --locked kaggle-board web-shell --output worker/.generated/board.html"
+command = "uv run --locked --no-default-groups kaggle-board web-shell --output worker/.generated/board.html"
 watch_dir = ["src/kaggle_template", "worker/index.js"]
 
 [access.dev]

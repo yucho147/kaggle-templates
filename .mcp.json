@@ -1,9 +1,14 @@
 {
   "mcpServers": {
+    "kaggle": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--locked", "--no-default-groups", "--extra", "mcp", "--extra", "kaggle", "kaggle-research-mcp"]
+    },
     "kaggle_board": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "--locked", "--extra", "mcp", "kaggle-board-mcp"]
+      "args": ["run", "--locked", "--no-default-groups", "--extra", "mcp", "kaggle-board-mcp"]
     }
   }
 }

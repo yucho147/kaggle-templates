@@ -1,18 +1,50 @@
 [project]
 name = "kaggle-template"
 version = "0.1.0"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 dependencies = ["jinja2>=3.1,<4", "pydantic>=2,<3"]
 
 [project.scripts]
 kaggle-board = "kaggle_template.board:main"
 kaggle-board-mcp = "kaggle_template.board_mcp:main"
+kaggle-intake = "kaggle_template.kaggle:main"
+kaggle-ops = "kaggle_template.kaggle_ops:main"
+kaggle-train = "kaggle_template.train:main"
+kaggle-smoke = "kaggle_template.smoke:main"
+kaggle-handoff = "kaggle_template.handoff:main"
+kaggle-research-mcp = "kaggle_template.kaggle_mcp:main"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.27,<2"]
+# Kaggle 2.2 imports six from its generated models without declaring it.
+kaggle = ["kaggle>=2.2.4,<3", "pyyaml>=6,<7", "six>=1.17,<2"]
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.15,<1"]
+ml = [
+    "catboost>=1.2.8,<2",
+    "datasets>=4,<5",
+    "huggingface-hub>=0.34,<2",
+    "lightgbm>=4.6,<5",
+    "numpy>=2,<3",
+    "pandas>=2.2,<4",
+    "pillow>=11,<14",
+    "polars>=1.31,<2",
+    "scikit-learn>=1.7,<2",
+    "torch>=2.11,<2.12",
+    "transformers>=4.57,<6",
+]
+
+[tool.uv]
+default-groups = ["dev", "ml"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]

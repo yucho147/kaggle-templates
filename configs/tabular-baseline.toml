@@ -1,0 +1,10 @@
+dataset_key = "my-competition-v1"
+task = "binary"
+metric = "roc_auc"
+id_column = "id"
+target_column = "target"
+train_file = "train.csv"
+test_file = "test.csv"
+sample_submission_file = "sample_submission.csv"
+folds = 5
+seed = 42

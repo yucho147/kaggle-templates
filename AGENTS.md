@@ -4,9 +4,9 @@ Run Python through `uv run --locked`. The hosted task board stores cards in Clou
 
 ## Directory Structure
 
-- `.agents/skills/kaggle-experiment/SKILL.md` routes Issue work and handoffs.
+- `.agents/skills/kaggle-experiment/SKILL.md` routes competition intake and Issue handoffs.
 - `docs/agent-workflow.md` defines cross-agent review and task board operations.
-- `src/kaggle_template/` contains the shared board implementation, HTML template, and read-only MCP adapter.
+- `src/kaggle_template/` contains the board, HTML template, and read-only board and Kaggle MCP adapters.
 - `worker/` contains the HTTP API and D1 migrations.
 
 ## Code Style

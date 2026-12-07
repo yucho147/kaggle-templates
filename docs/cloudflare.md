@@ -7,7 +7,7 @@ Worker が自作の HTML とカード API を提供する。D1 が共有ボー�
 リポジトリのルートで `uv` と Node.js 22 以降を使う。
 
 ```bash
-uv sync --locked
+uv sync --locked --no-default-groups
 npm ci
 npm exec -- wrangler d1 migrations apply DB --local
 npm run dev -- --ip 127.0.0.1 --var BOARD_WRITE_TOKEN:local-board-only
