@@ -1,0 +1,18 @@
+name = "kaggle-board"
+main = "worker/index.js"
+compatibility_date = "2026-12-07"
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "uv run --locked kaggle-board web-shell --output worker/.generated/board.html"
+watch_dir = ["src/kaggle_template", "worker/index.js"]
+
+[access.dev]
+aud = "kaggle-board-local"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kaggle-board"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "worker/migrations"

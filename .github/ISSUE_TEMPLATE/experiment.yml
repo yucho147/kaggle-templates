@@ -1,0 +1,41 @@
+name: Kaggle 実験
+description: 1つの仮説と比較条件を定義する
+title: "[実験] "
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: 背景と仮説
+      description: 何が課題で、何が改善すると考えているかを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 変更範囲と実装方針
+      description: 変更する処理と、比較のために固定する条件を挙げてください。
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: 比較と採用条件
+      placeholder: |
+        - 比較対象 run または commit
+        - データキー・split・seed
+        - 指標名・改善方向・採用条件
+        - 推論時間やメモリなどの制約
+    validations:
+      required: true
+  - type: textarea
+    id: execution
+    attributes:
+      label: 実行条件
+      description: CPU 確認、GPU の有無、実行時間の上限、回収する成果物を書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 結果と判断
+      description: 実行後に run ID、commit、CV と比較差、検証済み成果物、提出 ID・LB、採否を追記します。

@@ -1,0 +1,24 @@
+# Kaggle Experiment Template
+
+Run Python through `uv run --locked`. The hosted task board stores cards in Cloudflare D1. GitHub Issues own experiment decisions and comparisons.
+
+## Directory Structure
+
+- `.agents/skills/kaggle-experiment/SKILL.md` routes Issue work and handoffs.
+- `docs/agent-workflow.md` defines cross-agent review and task board operations.
+- `src/kaggle_template/` contains the shared board implementation, HTML template, and read-only MCP adapter.
+- `worker/` contains the HTTP API and D1 migrations.
+
+## Code Style
+
+- Pass data and output directories explicitly. Keep data, run outputs, board state, and credentials outside worktrees.
+- Validate inputs at CLI, file, and MCP boundaries. Keep transport failures distinct from training failures.
+- Keep experiment comparisons pinned to the commit, dataset, split, seed, and metric definition. Preserve stored schema compatibility when extending interfaces.
+
+## Testing
+
+Run `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, and `uv run --locked pytest -q`.
+
+## Documentation Maintenance
+
+Update the task board contract in `docs/agent-workflow.md` and `examples/board.json` when changing stored fields or stages.

@@ -1,0 +1,6 @@
+[mcp_servers.kaggle_board]
+command = "uv"
+args = ["run", "--locked", "--extra", "mcp", "kaggle-board-mcp"]
+cwd = "."
+env_vars = ["KAGGLE_BOARD_URL", "KAGGLE_BOARD_STATE", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"]
+startup_timeout_sec = 60

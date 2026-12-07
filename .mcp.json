@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kaggle_board": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--locked", "--extra", "mcp", "kaggle-board-mcp"]
+    }
+  }
+}

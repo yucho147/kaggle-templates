@@ -1,0 +1,13 @@
+.venv/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+.local/
+outputs/
+.env
+.env.*
+kaggle.json
+node_modules/
+.wrangler/
+.dev.vars*
+worker/.generated/
