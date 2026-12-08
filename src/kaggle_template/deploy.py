@@ -97,9 +97,7 @@ def main() -> None:
             return
         wrangler("deploy", "--dry-run", "--outdir", ".wrangler/production-build")
         if args.command == "apply":
-            wrangler(
-                "d1", "migrations", "apply", config["d1_databases"][0]["database_id"], "--remote"
-            )
+            wrangler("d1", "migrations", "apply", config["d1_databases"][0]["binding"], "--remote")
             wrangler("deploy")
     except (
         OSError,
