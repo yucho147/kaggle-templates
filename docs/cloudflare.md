@@ -54,6 +54,26 @@ uv run --locked --no-default-groups kaggle-board-deploy verify
 
 初回に生成した `.wrangler.board-production.json` を使い、`kaggle-board-deploy plan` と `kaggle-board-deploy apply` を実行する。設定ファイルは Git の管理対象外。別マシンでは同じ Account ID、D1 UUID、Access AUD から再生成する。マイグレーションは既存カードを読み取れるように設計する。Worker のロールバックは D1 のロールバックを伴わないため、データを変更するマイグレーションでは D1 の復旧手順を別途確認する。[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
 
+## GitHub Actions で再デプロイする
+
+初回の限定公開とログイン確認を済ませてから、ボードをホストするリポジトリの Settings → Secrets and variables → Actions を開く。
+
+1. **Secrets** に `CLOUDFLARE_API_TOKEN` を登録する。Cloudflare で CD 専用の API トークンを作り、対象アカウントの **Workers Scripts: Edit** と **D1: Edit** を付与する。この `workers.dev` 構成では、カスタムドメインのゾーン権限は不要。トークンは GitHub に直接登録する。[Cloudflare の GitHub Actions 設定](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) · [Cloudflare の権限一覧](https://developers.cloudflare.com/fundamentals/api/reference/permissions/)
+2. **Variables** に `CLOUDFLARE_BOARD_DEPLOYMENT` を登録する。値は以下の形式で、実際の値に置き換える。この変数を登録したリポジトリだけでデプロイが有効になる。
+
+```json
+{
+  "account_id": "<Cloudflare Account ID>",
+  "database_id": "<D1 database UUID>",
+  "access_aud": "<Worker Access application AUD>",
+  "url": "https://kaggle-board.<account-subdomain>.workers.dev"
+}
+```
+
+3. **Actions → Deploy Cloudflare task board → Run workflow** を開き、`main` を選んで初回の CD を確認する。その後は、Worker、HTML、D1 マイグレーション、ビルド設定の変更が `main` に入ったときに動く。
+
+CD は未ログインのボードと API が指定した Access アプリに転送されることを確認し、ビルド、マイグレーション、配置を実行する。配置後にも同じ確認を行う。ローカルから確認する場合は、生成済みの本番設定がある状態で `uv run --locked --no-default-groups kaggle-board-deploy check-access --url "$KAGGLE_BOARD_URL"` を使う。ボード上の Issue やコンペ情報の更新は、Worker の再デプロイを必要としない。
+
 ## API と HTML
 
 | 入り口 | 役割 |

@@ -7,10 +7,13 @@ import re
 import subprocess
 import tomllib
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import Request, build_opener
 from uuid import UUID
 
 from kaggle_template.board import Board, write_atomic
-from kaggle_template.board_client import request_board
+from kaggle_template.board_client import NoRedirect, request_board
 
 LOCAL_CONFIG = Path("wrangler.toml")
 PRODUCTION_CONFIG = Path(".wrangler.board-production.json")
@@ -59,6 +62,44 @@ def wrangler(*args: str) -> None:
     )
 
 
+def check_access(config: dict, url: str) -> None:
+    base = urlsplit(url)
+    aud = config["vars"].get("BOARD_ACCESS_AUD")
+    if not aud:
+        raise ValueError("configure the Access application AUD before checking the board")
+    if (
+        base.scheme != "https"
+        or not re.fullmatch(rf"{re.escape(config['name'])}\.[a-z0-9-]+\.workers\.dev", base.netloc)
+        or base.path not in {"", "/"}
+        or base.query
+        or base.fragment
+    ):
+        raise ValueError("use the HTTPS workers.dev origin for this board")
+
+    opener = build_opener(NoRedirect())
+    for path in ("/", "/api/v1/board"):
+        request = Request(
+            url.rstrip("/") + path,
+            headers={"Accept": "text/html", "User-Agent": "Mozilla/5.0"},
+        )
+        try:
+            with opener.open(request, timeout=15) as response:
+                status = response.status
+        except HTTPError as error:
+            with error:
+                status = error.code
+                location = urlsplit(error.headers.get("Location", ""))
+                if (
+                    status == 302
+                    and location.scheme == "https"
+                    and location.netloc.endswith(".cloudflareaccess.com")
+                    and location.path.startswith("/cdn-cgi/access/login/")
+                    and parse_qs(location.query).get("kid") == [aud]
+                ):
+                    continue
+        raise ValueError(f"{path} did not redirect to the configured Access app (HTTP {status})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Configure and deploy the Cloudflare task board.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -73,11 +114,19 @@ def main() -> None:
     commands.add_parser(
         "verify", help="Read the board using the configured Access service credentials"
     )
+    access = commands.add_parser("check-access", help="Verify the unauthenticated Access redirect")
+    access.add_argument("--url", required=True)
     args = parser.parse_args()
     try:
         if args.command == "verify":
             Board.model_validate(request_board("board"))
             print("Board API and D1 are reachable with the configured credentials.")
+            return
+        if args.command == "check-access":
+            check_access(load_config(), args.url)
+            print(
+                "Unauthenticated requests to the board and its API require the configured Access app."
+            )
             return
         if args.command == "configure":
             with LOCAL_CONFIG.open("rb") as stream:

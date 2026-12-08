@@ -21,7 +21,22 @@ open outputs/task-board.html
 
 [HTML の雛形](src/kaggle_template/task_board.html.j2) にカードと列の配置、CSS をまとめています。Worker も同じ雛形を使います。別の表示を作るには雛形をコピーし、`render --template <path>` で指定できます。
 
-[Cloudflare Workers と D1 の起動手順](docs/cloudflare.md) に、ローカルでの動作確認、GitHub ログイン、Cloudflare への配置手順があります。
+## Cloudflare にボードを限定公開する
+
+最初にボードをホストするリポジトリで1回だけ設定します。複数コンペのリポジトリから同じボードを使えます。
+
+1. Node.js 22 以降と uv を用意し、`npm ci` を実行します。`npm exec -- wrangler login` で Cloudflare に認証し、`npm exec -- wrangler d1 create kaggle-board` で D1 を作ります。Cloudflare の Account ID と D1 の UUID を控えます。
+2. `uv run --locked --no-default-groups kaggle-board-deploy configure --account-id "$BOARD_ACCOUNT_ID" --database-id "$BOARD_D1_ID"` で本番設定を生成し、同じコマンドのサブコマンド `apply` を実行して外部 URL が無効な状態で配置します。
+3. Cloudflare の **Zero Trust** を初期設定します。Workers & Pages → 対象 Worker → **Access** で **All traffic** を選び、指定したメールアドレスだけを許可します。表示された Access の AUD を控えます。
+4. 手順2の `configure` に `--access-aud "$BOARD_ACCESS_AUD"` を追加し、もう一度 `apply` を実行します。ログイン後のボードと、未ログイン時にボードと API が認証画面へ移動することを確認します。
+
+[初回設定の詳細とトラブルシューティング](docs/cloudflare.md)
+
+### GitHub Actions で再デプロイする
+
+ボードをホストするリポジトリの **Settings → Secrets and variables → Actions** に、対象アカウントの Worker と D1 を更新できるトークンを `CLOUDFLARE_API_TOKEN` として登録します。変数 `CLOUDFLARE_BOARD_DEPLOYMENT` に Account ID・D1 UUID・Access AUD・ボードの URL を登録すると CD が有効になります。
+
+`main` に Worker・HTML・マイグレーション・ビルド依存関係の変更が入ると、同時に1件ずつデプロイします。Actions タブの **Deploy Cloudflare task board** から手動実行もできます。Access の認証を配置前後に確認します。 [変数の JSON 形式とトークンの権限](docs/cloudflare.md#github-actions-で再デプロイする)
 
 ## 実験を始める
 
