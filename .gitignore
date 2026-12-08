@@ -12,3 +12,4 @@ node_modules/
 .wrangler/
 .dev.vars*
 worker/.generated/
+.wrangler.board-production.json

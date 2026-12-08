@@ -2,11 +2,11 @@
   "schema_version": 1,
   "title": "Kaggle 実験ボード（サンプル）",
   "cards": [
-    {"issue": "example-org/kaggle-demo#41", "title": "入力画像の解像度を比較する", "stage": "planned", "next_action": "既存の解像度での実行時間と比較する条件を決める"},
+    {"issue": "example-org/kaggle-demo#41", "title": "欠損している年齢の扱いを比較する", "stage": "planned", "next_action": "中央値補完と欠損フラグを同じ fold で比較する"},
     {"issue": "example-org/kaggle-demo#42", "title": "前処理キャッシュの共有を確認する", "stage": "planned", "next_action": "2つの worktree が同じデータの版を参照できるか調べる"},
-    {"issue": "example-org/kaggle-demo#38", "title": "重み付き損失をベースラインと比較する", "stage": "in_progress", "next_action": "学習終了後にログと fold ごとの指標を回収する", "run_id": "issue38-a"},
-    {"issue": "example-org/kaggle-demo#39", "title": "検証データの分割をレビューする", "stage": "in_progress", "next_action": "同じグループが複数の fold に含まれないか確認する"},
-    {"issue": "example-org/kaggle-demo#36", "title": "集約方法の変更を提出候補にする", "stage": "waiting_human", "next_action": "CV の改善と推論時間の増加を見て、提出するか決める", "run_id": "issue36-b"},
+    {"issue": "example-org/kaggle-demo#38", "title": "クラス重みをベースラインと比較する", "stage": "in_progress", "next_action": "学習終了後にログと fold ごとの Accuracy を回収する", "run_id": "issue38-a"},
+    {"issue": "example-org/kaggle-demo#39", "title": "Ticket ごとの分割をレビューする", "stage": "in_progress", "next_action": "同じ Ticket を持つ乗客が検証用の fold と学習用の fold にまたがらないか確認する"},
+    {"issue": "example-org/kaggle-demo#36", "title": "特徴量の変更を提出候補にする", "stage": "waiting_human", "next_action": "CV の改善と推論時間を見て、提出するか決める", "run_id": "issue36-b"},
     {"issue": "example-org/kaggle-demo#31", "title": "最初のベースラインを確定する", "stage": "done", "next_action": "評価結果と分割を Issue に記録済み", "run_id": "issue31-a"}
   ]
 }

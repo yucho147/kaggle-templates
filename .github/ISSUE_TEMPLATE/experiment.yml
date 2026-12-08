@@ -6,7 +6,7 @@ body:
     id: hypothesis
     attributes:
       label: 背景と仮説
-      description: 何が課題で、何が改善すると考えているかを書いてください。
+      description: 一般的な機械学習用語で、何が課題で何が改善するかを書いてください。コンペ固有・独自の用語を使う場合は、competition.json の用語集を参照してください。
     validations:
       required: true
   - type: textarea
@@ -22,7 +22,7 @@ body:
       label: 比較と採用条件
       placeholder: |
         - 比較対象 run または commit
-        - データキー・split・seed
+        - データの版・検証データの分割・乱数シード
         - 指標名・改善方向・採用条件
         - 推論時間やメモリなどの制約
     validations:

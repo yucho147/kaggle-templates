@@ -52,6 +52,8 @@ codex review --base "$BASE_SHA"
 
 共有ボードを更新するには、各 worktree に同じ `KAGGLE_BOARD_URL` と認証情報を渡し、`--remote` を指定する。同じ Issue はカード1枚で、`set` はカード全体を置き換える。run ID を保持したい場合は更新時にも指定する。共有中のカードは `--remote render` で単一 HTML に書き出せる。[接続と認証](cloudflare.md)
 
+カードを読んでから実装や学習を進めた場合は、読み取り時に返った `revision` を `--expected-revision` に渡す。新規作成の期待値は `0`。旧形式のローカルカードは `1` として扱う。競合したらカードを再取得し、最新の進行状況と次の作業を確認してから更新する。即時更新で番号を省略した場合、CLI は更新直前の版を使う。
+
 ```bash
 uv run --locked kaggle-board --remote set 'owner/repo#36' \
   --title '集約方法を比較する' --stage waiting_human \
@@ -65,7 +67,8 @@ uv run --locked kaggle-board --remote render --output outputs/task-board.html
 
 | 入出力 | 契約 |
 | --- | --- |
-| JSON | `schema_version: 1`、`title`、`cards`。カードは `issue`、`title`、`stage`、`next_action`、任意の `run_id`。サンプルは `examples/board.json`。 |
+| JSON | `schema_version: 1`、`title`、`cards`、任意の `competitions`。カードは `issue`、`title`、`stage`、`next_action`、任意の `run_id` と `revision`。サンプルは `examples/board.json`。 |
+| コンペ情報 | `competition.json` が予測対象、評価指標、用語集、出典の元データ。 `kaggle-project publish` は `brief` と確認が必要な項目 `gaps` を共有ボードに送る。コンペを選んだとき、タスクは `brief.repository` と一致する Issue を表示する。 |
 | 状態 | `planned`（未着手）、`in_progress`（進行中）、`waiting_human`（自分の対応待ち）、`done`（完了）。完了時の `next_action` には結果の要旨を書く。 |
 | HTML | 入力は `title`、`updated_at`（出力時刻）、`columns`。各列は `key`、`label`、`cards` を受け取る。`issue_url` は Issue 番号から組み立てる。属性・本文は Jinja の自動エスケープを適用する。 |
 | MCP | `board_summary(limit=5)` は状態別件数と確認待ち最大10件を返す。`board_issue(issue)` は `card` に1件を返し、未登録なら `null`。`KAGGLE_BOARD_URL` が設定されていれば Worker の絞り込み済み API を使う。 |

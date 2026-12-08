@@ -12,6 +12,8 @@ kaggle-ops = "kaggle_template.kaggle_ops:main"
 kaggle-train = "kaggle_template.train:main"
 kaggle-smoke = "kaggle_template.smoke:main"
 kaggle-handoff = "kaggle_template.handoff:main"
+kaggle-project = "kaggle_template.project:main"
+kaggle-board-deploy = "kaggle_template.deploy:main"
 kaggle-research-mcp = "kaggle_template.kaggle_mcp:main"
 
 [project.optional-dependencies]

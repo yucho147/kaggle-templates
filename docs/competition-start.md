@@ -2,6 +2,20 @@
 
 コンペごとのリポジトリでは、最初に「同じ条件で再評価できるベースライン」を1つ作る。人間が仮説と採用条件を決め、調査・実装・レビューは必要に応じてエージェントに渡す。
 
+## コンペを理解する
+
+```bash
+uv run --locked kaggle-project init <コンペURL> --repo <owner/repo>
+uv run --locked --no-default-groups --extra kaggle kaggle-project research
+uv run --locked kaggle-project check --require-ready
+```
+
+`init` が作る `competition.json` に、予測対象と予測単位、入力データ、評価指標、検証方法、提出形式を記録する。Codex または Claude Code に公式資料を渡し、各項目を平易な日本語で要約させる。出典の `finding` に確認した事実を書き、各項目から出典の ID を参照する。解法索引は候補を探すために使い、解法を採用する場合は元の資料を確認する。`questions` には、後から調べる点を残せる。
+
+コンペ独自の列名や概念は `usage: "competition"`、プロジェクト独自の用語は `usage: "custom"` で登録する。一般的な機械学習用語はボードに組み込まれている。[Titanic の記入例](../examples/titanic.json)
+
+記入したファイルを Git で管理すると各 worktree が同じ定義を参照する。`kaggle-train` は現在のディレクトリに `competition.json` がある場合、必須項目と出典を検査してから学習する。別の場所から実行する場合は `--brief <path>` を渡す。
+
 ## Kaggle MCP のセットアップ
 
 ```bash

@@ -25,19 +25,44 @@ uv run --locked kaggle-board --remote set 'owner/repo#36' \
 
 ## Cloudflare に配置する
 
-1. Wrangler で Cloudflare にログインし、`npm exec -- wrangler d1 create kaggle-board` で D1 を作る。発行された ID を `wrangler.toml` の `database_id` に設定し、`npm exec -- wrangler d1 migrations apply DB --remote` でテーブルを作る。[D1 マイグレーション](https://developers.cloudflare.com/d1/reference/migrations/)
-2. `npm exec -- wrangler deploy` で Worker を配置する。初期設定では `workers.dev` とプレビュー URL が無効で、公開ルートは空。`npm exec -- wrangler secret put BOARD_WRITE_TOKEN` で長いランダム値を設定する。
-3. Cloudflare Access で Worker 全体を保護し、GitHub をログイン手段として登録する。Allow ポリシーでブラウザーの利用者を指定し、Service Auth ポリシーで CLI と MCP 用のサービス認証情報を設定する。設定後に使うカスタムドメインまたは `workers.dev` を有効にする。Worker は Access が認証した `ctx.access` を必須にしている。[Worker の Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) · [GitHub ログイン](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/github/) · [サービス認証](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
-4. CLI と MCP を起動する環境に `KAGGLE_BOARD_URL`、`CF_ACCESS_CLIENT_ID`、`CF_ACCESS_CLIENT_SECRET` を設定する。書き込み担当の CLI 環境には `KAGGLE_BOARD_WRITE_TOKEN` も設定する。Worker の `BOARD_WRITE_TOKEN` と同じ値を使う。ブラウザーの閲覧には GitHub ログインを使う。
+### 初回の配置
+
+1. リポジトリのルートで `npm ci` を実行する。`npm exec -- wrangler login` と `npm exec -- wrangler whoami` で、本番に使う Cloudflare アカウントを確認する。`npm exec -- wrangler d1 create kaggle-board` で D1 を作り、Account ID とデータベース UUID を控える。[D1 マイグレーション](https://developers.cloudflare.com/d1/reference/migrations/)
+2. 下のコマンドで本番用設定を作り、URL を無効にした状態で Worker を配置する。ビルドに成功すると、D1 の未適用マイグレーションに続けて Worker が配置される。`wrangler.toml` はローカル開発用として使う。
+
+```bash
+uv run --locked --no-default-groups kaggle-board-deploy configure \
+  --account-id "$BOARD_ACCOUNT_ID" --database-id "$BOARD_D1_ID"
+uv run --locked --no-default-groups kaggle-board-deploy plan
+uv run --locked --no-default-groups kaggle-board-deploy apply
+npm exec -- wrangler secret put BOARD_WRITE_TOKEN --config .wrangler.board-production.json
+```
+
+3. Workers & Pages で対象 Worker の Access を開き、All traffic を保護する。Zero Trust で GitHub をログイン手段に登録し、Allow ポリシーは自分の GitHub ログインに該当するメールアドレス等に限定する。CLI と MCP には別の Service Auth ポリシーとサービス用トークンを作る。Cloudflare のアカウントに GitHub でサインインする設定、ボードへの GitHub ログイン、Cloudflare と GitHub リポジトリのデプロイ連携はそれぞれ設定箇所が異なる。この手順では Wrangler からデプロイする。[Worker の Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) · [GitHub ログイン](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/github/) · [サービス認証](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
+4. Cloudflare ダッシュボードでアカウントの `workers.dev` サブドメインを確認し、Access アプリケーションの AUD タグを控える。AUD を渡して本番設定を更新してから再配置する。以後の再デプロイにも同じ設定を使う。[workers.dev の設定](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file)
+
+```bash
+uv run --locked --no-default-groups kaggle-board-deploy configure \
+  --account-id "$BOARD_ACCOUNT_ID" --database-id "$BOARD_D1_ID" --access-aud "$BOARD_ACCESS_AUD"
+uv run --locked --no-default-groups kaggle-board-deploy apply
+uv run --locked --no-default-groups kaggle-board-deploy verify
+```
+
+`verify` には `KAGGLE_BOARD_URL`、`CF_ACCESS_CLIENT_ID`、`CF_ACCESS_CLIENT_SECRET` を設定する。CLI で書き込むにはさらに Worker に登録した値を `KAGGLE_BOARD_WRITE_TOKEN` に設定する。ブラウザーではログアウト状態で Access に誘導されることと、GitHub ログイン後にページとカードが読めることを確認する。CLI の `403` が続く場合は、Service Auth ポリシーと Access アプリケーションの AUD を照合する。
+
+### 再デプロイ
+
+初回に生成した `.wrangler.board-production.json` を使い、`kaggle-board-deploy plan` と `kaggle-board-deploy apply` を実行する。設定ファイルは Git の管理対象外。別マシンでは同じ Account ID、D1 UUID、Access AUD から再生成する。マイグレーションは既存カードを読み取れるように設計する。Worker のロールバックは D1 のロールバックを伴わないため、データを変更するマイグレーションでは D1 の復旧手順を別途確認する。[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
 
 ## API と HTML
 
 | 入り口 | 役割 |
 | --- | --- |
 | `GET /` | HTML の雛形を返す。ブラウザーが同一オリジンのボード API を読み込む。 |
-| `GET /api/v1/board` | タイトル、スキーマの版、全カード。HTML とスナップショット出力が使用する。 |
+| `GET /api/v1/board` | タイトル、スキーマの版、全カード、公開済みのコンペ情報。HTML とスナップショット出力が使用する。 |
 | `GET /api/v1/summary?limit=5` | 状態別件数と対応待ちカードを最大指定件数で返す。上限は10件。 |
-| `GET /api/v1/card?issue=<URL encoded ref>` | 1 Issue のカード。未登録は `404`。 |
-| `PUT /api/v1/card` | 同じ Issue のカードを作成または全項目更新する。Access 認証に加え、Bearer 書き込みトークンが必要。 |
+| `GET /api/v1/card?issue=<URL encoded ref>` | 1 Issue のカードと更新番号 `revision`。未登録は `404`。 |
+| `PUT /api/v1/card` | カードを作成または更新する。作成時は `If-None-Match: *`、更新時は `If-Match: "<revision>"` を付ける。値が競合した場合は `412`。Access 認証と Bearer 書き込みトークンが必要。 |
+| `PUT /api/v1/brief` | `kaggle-project publish` がコンペ情報を登録する。同じ slug を再公開すると置き換わる。Access 認証と Bearer 書き込みトークンが必要。 |
 
 `src/kaggle_template/task_board.html.j2` を変更すると、スナップショットと Worker の次回ビルドに反映される。Worker は `web-shell` で生成した HTML をテキストモジュールとして読み込む。HTML を別に管理したい場合は、Wrangler のビルドコマンドで `web-shell --template <path>` を指定する。[Wrangler のテキストモジュール](https://developers.cloudflare.com/workers/wrangler/configuration/#bundling)

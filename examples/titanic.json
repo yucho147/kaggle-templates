@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "slug": "titanic",
+  "title": "Titanic — サンプル",
+  "repository": "example-org/kaggle-demo",
+  "objective": {
+    "meaning": "乗客の属性から、タイタニック号の沈没時にその乗客が生存したかを二値分類する。",
+    "sources": ["overview"]
+  },
+  "prediction_unit": {
+    "meaning": "1行は1人の乗客。PassengerId で予測と提出行を対応させる。",
+    "sources": ["data"]
+  },
+  "input_data": {
+    "meaning": "train.csv に目的変数 Survived がある。test.csv には乗客の属性があり、Survived は含まれない。",
+    "sources": ["data"]
+  },
+  "metric": {
+    "name": "Accuracy",
+    "direction": "maximize",
+    "meaning": "生存・死亡のクラスを正しく分類できた割合を比較する。",
+    "sources": ["evaluation"]
+  },
+  "validation": {
+    "meaning": "まず層化交差検証をベースラインにする。Ticket を共有する乗客を別の fold に分けた影響も調べる。",
+    "sources": ["data"]
+  },
+  "submission": {
+    "format": "csv",
+    "meaning": "PassengerId と Survived の2列。Survived は死亡を 0、生存を 1 として出力する。",
+    "sources": ["evaluation"]
+  },
+  "glossary": [
+    {
+      "name": "PassengerId",
+      "usage": "competition",
+      "meaning": "乗客の行を識別する ID。提出ファイルの各予測を元の乗客と対応させるために使う。",
+      "sources": ["data"]
+    },
+    {
+      "name": "Ticket",
+      "usage": "competition",
+      "meaning": "乗車券番号。複数の乗客が同じ番号を持つことがある。",
+      "sources": ["data"]
+    }
+  ],
+  "sources": [
+    {"id": "overview", "title": "Kaggle Overview", "url": "https://www.kaggle.com/competitions/titanic/overview", "kind": "official", "finding": "乗客の生存有無を予測する入門コンペ。"},
+    {"id": "data", "title": "Kaggle Data", "url": "https://www.kaggle.com/competitions/titanic/data", "kind": "official", "finding": "学習データのみに Survived があり、データ辞書に Ticket などの説明がある。"},
+    {"id": "evaluation", "title": "Kaggle Evaluation", "url": "https://www.kaggle.com/competitions/titanic/overview/evaluation", "kind": "official", "finding": "評価には Accuracy を用い、PassengerId と Survived を含む CSV を提出する。"},
+    {"id": "solutions", "title": "Kaggle Solutions", "url": "https://kaggle.farid.one/", "kind": "discovery"}
+  ],
+  "questions": ["Ticket でグループを分離した場合に Accuracy がどのくらい変わるか。"]
+}

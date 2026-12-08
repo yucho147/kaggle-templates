@@ -14,6 +14,7 @@ Run Python through `uv run --locked`. The hosted task board stores cards in Clou
 - Pass data and output directories explicitly. Keep data, run outputs, board state, and credentials outside worktrees.
 - Validate inputs at CLI, file, and MCP boundaries. Keep transport failures distinct from training failures.
 - Keep experiment comparisons pinned to the commit, dataset, split, seed, and metric definition. Preserve stored schema compatibility when extending interfaces.
+- Use established ML terminology in code, Issues, and reports. Before using a project-specific term in shared output, define it in the competition brief's glossary with a source.
 
 ## Testing
 

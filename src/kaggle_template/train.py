@@ -177,8 +177,16 @@ def main() -> None:
     parser.add_argument("--seed", type=int)
     parser.add_argument("--code-sha")
     parser.add_argument("--device", choices=["cpu"], default="cpu")
+    parser.add_argument("--brief", type=Path, help="Default: competition.json when present")
     args = parser.parse_args()
     try:
+        brief_path = args.brief or Path("competition.json")
+        if args.brief or brief_path.exists():
+            from kaggle_template.project import load
+
+            brief = load(brief_path)
+            if gaps := brief.gaps():
+                raise ValueError(f"Complete {brief_path} first. Missing: {', '.join(gaps)}")
         with args.config.open("rb") as stream:
             values = tomllib.load(stream)
         if args.seed is not None:

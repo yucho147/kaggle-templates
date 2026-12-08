@@ -12,7 +12,11 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def request_board(
-    path: str, *, body: dict | None = None, allow_missing: bool = False
+    path: str,
+    *,
+    body: dict | None = None,
+    allow_missing: bool = False,
+    precondition: tuple[str, str] | None = None,
 ) -> dict | None:
     base = urlsplit(os.getenv("KAGGLE_BOARD_URL", ""))
     local = base.hostname in {"127.0.0.1", "localhost", "::1"}
@@ -39,7 +43,9 @@ def request_board(
         if not token:
             raise ValueError("set KAGGLE_BOARD_WRITE_TOKEN for updates")
         headers.update({"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-        payload = json.dumps(body).encode()
+        if precondition:
+            headers[precondition[0]] = precondition[1]
+        payload = json.dumps(body, ensure_ascii=False).encode()
 
     request = Request(
         base.geturl().rstrip("/") + "/api/v1/" + path,
@@ -55,6 +61,10 @@ def request_board(
     except HTTPError as error:
         if allow_missing and error.code == 404:
             return None
+        if error.code == 412:
+            raise ValueError(
+                "Card changed. Read its current revision and review the next action before retrying."
+            ) from error
         raise ValueError(f"Board API returned HTTP {error.code}") from error
     except (URLError, TimeoutError) as error:
         raise ValueError("Could not reach the Board API") from error

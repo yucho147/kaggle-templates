@@ -1,136 +1,334 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title }}</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
-      color: #303030;
-      background: #f5f7fb;
-      --ink: #101010;
-      --muted: #5c6575;
-      --rule: #dfe4f0;
-      --blue: #0c419a;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; border-top: 4px solid var(--blue); }
-    main { max-width: 1500px; min-height: calc(100vh - 4px); margin: auto; padding: 52px clamp(18px, 4vw, 64px); }
-    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
-    h1 { color: var(--ink); margin: 0; font-size: clamp(1.6rem, 4vw, 2.55rem); letter-spacing: -.045em; }
-    header p { color: var(--muted); margin: 0; font-size: .78rem; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 36px; }
-    nav a { display: inline-flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 11px; text-decoration: none; font-size: .8rem; color: var(--muted); }
-    nav a:hover, nav a:focus-visible { border-color: var(--blue); color: var(--blue); }
-    nav a[data-stage="waiting_human"] { background: #fff5e5; border-color: #ecc788; color: #6c430a; }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .column { --accent: #65738a; border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 10px; background: #eef1f8; min-height: 210px; padding: 14px; scroll-margin: 18px; }
-    .column:target { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .column[data-stage="in_progress"] { --accent: #3569c0; }
-    .column[data-stage="waiting_human"] { --accent: #9b600f; background: #fff8ed; border-color: #ecc788; border-top-color: var(--accent); }
-    .column[data-stage="done"] { --accent: #287369; }
-    h2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 0 0 14px; font-size: .97rem; color: var(--ink); }
-    .count { color: var(--accent); font-size: .8rem; font-variant-numeric: tabular-nums; }
-    .cards { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
-    .card { border: 1px solid var(--rule); border-radius: 8px; background: white; padding: 14px; overflow-wrap: anywhere; }
-    .issue { color: var(--blue); font-size: .73rem; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-    h3 { color: var(--ink); line-height: 1.55; font-size: .94rem; margin: 8px 0 12px; }
-    .next, .run, .empty { color: var(--muted); line-height: 1.6; font-size: .8rem; margin: 0; }
-    .next strong { color: #303030; font-size: .73rem; }
-    .run { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--rule); }
-    .empty { padding: 6px 0; }
-    [hidden] { display: none !important; }
-    @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { main { padding-top: 28px; } .grid { grid-template-columns: 1fr; } .column { min-height: 0; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#182539;background:#f5f7fa;--line:#d9e1ea;--muted:#4e6076;--accent:#155649}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}a{color:var(--accent);text-underline-offset:3px}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2a9d85;outline-offset:3px}
+.layout{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh}.sidebar{background:#102632;color:#e0ebee;padding:29px 16px;position:sticky;top:0;height:100vh}.brand{font-size:1.1rem;font-weight:750;margin:0 0 28px 8px;color:#fff}.workspace{display:grid;gap:8px;padding:0 8px;margin-bottom:22px;font-size:.82rem}.workspace select{width:100%;border:1px solid #637585;border-radius:9px;padding:9px;background:#203b47;color:#fff}.nav{display:grid;gap:5px}.nav a{display:block;color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px}.nav a:hover,.nav a[aria-current=page]{background:#2c4a54;color:#fff}.nav a[aria-current=page]{font-weight:700;border-inline-start:3px solid #7bdbc0;padding-inline-start:9px}
+main{padding:36px clamp(17px,4vw,59px);width:100%;max-width:1640px}.section-title{margin:0 0 6px;font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.045em;overflow-wrap:anywhere}.sub{color:var(--muted);margin:0 0 25px;line-height:1.7;overflow-wrap:anywhere}.kpis,.kanban,.facts,.glossary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.facts,.glossary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.kpi,.card,.notice{padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow-wrap:anywhere}.kpi{color:var(--muted);font-size:.85rem}.kpi strong{display:block;color:#182539;font-size:1.78rem;margin-top:6px}.waiting{border-color:#c3863e}.block{margin:26px 0}.block h2{font-size:1.09rem;margin:0 0 12px}.panel h2,.panel h3,.card h3{margin:0 0 8px;font-size:1rem}.panel p,.card p{margin:.45rem 0;line-height:1.65}.muted,.help,small{color:var(--muted)}.notice{margin-bottom:16px}.notice.error{border-color:#b54e44;color:#8b2c25}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}.toolbar input[type=search]{min-width:0;width:min(100%,20rem);border:1px solid #8799a9;border-radius:8px;padding:8px 10px}.toolbar label{display:flex;align-items:center;gap:6px}.lane{min-width:0;background:#eaf0f5;padding:9px;border-radius:12px}.lane h2{font-size:.87rem;margin:4px 4px 10px;display:flex;justify-content:space-between;gap:4px}.lane.waiting{background:#faf0e0}.card{margin-bottom:8px;padding:12px}.card h3{font-size:.94rem}.card p{font-size:.86rem}.badge{display:inline-block;font-size:.74rem;border-radius:6px;background:#e9f2f0;color:#244e43;padding:3px 7px;margin:0 5px 4px 0}.badge.custom{background:#f8edda;color:#674409}.term-wrap{position:relative;display:inline}.term{border:0;border-bottom:1px dotted currentColor;background:transparent;color:var(--accent);padding:0 1px;font-weight:630;text-align:left}.tooltip{display:none;position:absolute;left:0;top:calc(100% + 5px);z-index:3;background:#102632;color:#fff;font-size:.86rem;font-weight:400;line-height:1.65;width:min(17rem,calc(100vw - 44px));padding:9px 11px;border-radius:8px;box-shadow:0 4px 15px #10263238;overflow-wrap:anywhere}.term-wrap:hover .tooltip,.term-wrap:focus-within .tooltip,.term-wrap.open .tooltip{display:block}.term-wrap.dismissed .tooltip{display:none}.source-links{display:flex;gap:9px;flex-wrap:wrap;font-size:.84rem;margin-top:10px}.stack{display:grid;gap:9px}.empty{padding:6px;color:var(--muted);font-size:.85rem}.source-filter{margin:-10px 0 16px}.stamp{font-size:.77rem;color:#b8c9ce;margin:25px 8px}.glossary p{font-size:.88rem}
+@media(max-width:1040px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.layout{display:block}.sidebar{position:static;height:auto;padding:14px 12px}.brand{margin:0 8px 10px}.workspace{margin-bottom:8px}.nav{display:flex;flex-wrap:wrap;gap:2px}.nav a{padding:6px 8px;font-size:.81rem}.nav a[aria-current=page]{padding-inline-start:5px}.stamp{display:none}main{padding-top:20px}.kpis,.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.kanban,.facts,.glossary{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1 id="board-title">{{ title }}</h1>
-      {% if not hosted %}<p>出力 {{ updated_at }}</p>{% endif %}
-    </header>
-    <nav aria-label="状態別の一覧へ">
-      {% for column in columns %}
-      <a href="#{{ column.key }}" data-stage="{{ column.key }}">{{ column.label }} <strong>{{ column.cards|length }}</strong></a>
-      {% endfor %}
-    </nav>
-    {% if hosted %}<p id="board-status" role="status">読み込み中</p>{% endif %}
-    <div class="grid"{% if hosted %} hidden{% endif %}>
-      {% for column in columns %}
-      <section id="{{ column.key }}" class="column" data-stage="{{ column.key }}" aria-labelledby="{{ column.key }}-heading">
-        <h2 id="{{ column.key }}-heading">{{ column.label }} <span class="count">{{ column.cards|length }}件</span></h2>
-        {% if hosted %}
-        <ul class="cards"></ul>
-        <p class="empty" hidden>該当する Issue はありません</p>
-        {% elif column.cards %}
-        <ul class="cards">
-          {% for card in column.cards %}
-          <li class="card">
-            <a class="issue" href="{{ card.issue_url }}">{{ card.issue }}</a>
-            <h3>{{ card.title }}</h3>
-            <p class="next"><strong>{{ '確認事項' if column.key == 'waiting_human' else '次の作業' if column.key != 'done' else '結果' }}</strong><br>{{ card.next_action }}</p>
-            {% if card.run_id %}<p class="run">run <code>{{ card.run_id }}</code></p>{% endif %}
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="empty">該当する Issue はありません</p>
-        {% endif %}
-      </section>
-      {% endfor %}
-    </div>
-  </main>
-  {% if hosted %}
-  <template id="board-card">
-    <li class="card">
-      <a class="issue"></a>
-      <h3></h3>
-      <p class="next"><strong></strong><br><span></span></p>
-      <p class="run">run <code></code></p>
-    </li>
-  </template>
-  <script>
-    async function loadBoard() {
-      const response = await fetch("/api/v1/board", {headers: {Accept: "application/json"}});
-      if (!response.ok) throw new Error("Board request failed");
-      const {title, cards} = await response.json();
-      document.title = title;
-      document.querySelector("#board-title").textContent = title;
-      const template = document.querySelector("#board-card");
+<div class="layout">
+<aside class="sidebar">
+<p class="brand">Kaggle 実験ボード</p>
+<label class="workspace">コンペ<select id="competition"><option value="">すべてのコンペ</option></select></label>
+<nav class="nav" aria-label="ボード">
+<a href="#overview">概要</a><a href="#tasks">タスク</a><a href="#domain">ドメイン知識</a><a href="#glossary">用語集</a><a href="#sources">出典</a>
+</nav>
+{% if not hosted %}<p class="stamp">HTML スナップショット<br>{{ updated_at }}</p>{% endif %}
+</aside>
+<main id="app" aria-busy="{{ 'true' if hosted else 'false' }}">
+<h1>{{ title }}</h1>
+{% if hosted %}<p role="status">読み込み中</p>{% endif %}
+<noscript>
+<p>ドメイン知識と用語集を表示するには JavaScript が必要です。</p>
+{% for column in columns %}
+<h2>{{ column.label }}</h2>
+<ul>{% for card in column.cards %}<li><a href="{{ card.issue_url }}">{{ card.title }}</a> · {{ card.next_action }}</li>{% endfor %}</ul>
+{% endfor %}
+</noscript>
+</main>
+</div>
+<script type="application/json" id="initial">{{ board_data|tojson }}</script>
+<script type="application/json" id="vocabulary">{{ standard_terms|tojson }}</script>
+<script type="application/json" id="stage-labels">{{ stage_labels|tojson }}</script>
+<script type="text/javascript">
+"use strict";
+const parse = id => JSON.parse(document.getElementById(id).textContent);
+const stages = Object.entries(parse("stage-labels"));
+const standard = Object.entries(parse("vocabulary")).map(([name, meaning]) => ({name, meaning, usage:"standard"}));
+const sectionLabels = {objective:"何を予測するか", prediction_unit:"予測単位", input_data:"入力データ", metric:"評価指標", validation:"検証方法", submission:"提出形式"};
+const usageLabels = {standard:"一般的な機械学習用語", competition:"コンペ固有", custom:"このプロジェクト独自"};
+const sourceLabels = {official:"公式", discovery:"調査の入口", reference:"参考資料"};
+const viewLabels = {overview:"概要", tasks:"タスク", domain:"ドメイン知識", glossary:"用語集", sources:"出典"};
+const app = document.getElementById("app");
+const picker = document.getElementById("competition");
+const state = {data:parse("initial"), slug:"", query:"", waiting:false, loadError:false};
+let tooltipId = 0;
 
-      for (const column of document.querySelectorAll(".column")) {
-        const stage = column.dataset.stage;
-        const items = cards.filter(card => card.stage === stage);
-        const list = column.querySelector(".cards");
-        document.querySelector(`nav a[data-stage="${stage}"] strong`).textContent = items.length;
-        column.querySelector(".count").textContent = `${items.length}件`;
-        column.querySelector(".empty").hidden = items.length > 0;
-
-        for (const card of items) {
-          const item = template.content.cloneNode(true);
-          const [repository, number] = card.issue.split("#");
-          const link = item.querySelector(".issue");
-          link.href = `https://github.com/${repository}/issues/${number}`;
-          link.textContent = card.issue;
-          item.querySelector("h3").textContent = card.title;
-          item.querySelector(".next strong").textContent = stage === "waiting_human" ? "確認事項" : stage === "done" ? "結果" : "次の作業";
-          item.querySelector(".next span").textContent = card.next_action;
-          item.querySelector(".run").hidden = !card.run_id;
-          item.querySelector(".run code").textContent = card.run_id || "";
-          list.append(item);
-        }
-      }
-      document.querySelector(".grid").hidden = false;
-      document.querySelector("#board-status").hidden = true;
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text != null) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function safeLink(label, url) {
+  let target;
+  try { target = new URL(url); } catch { return node("span", label); }
+  if (target.protocol !== "https:" || target.username || target.password) return node("span", label);
+  const link = node("a", label);
+  link.href = target.href;
+  return link;
+}
+function issueLink(card, label) {
+  const [repo, number] = card.issue.split("#");
+  return safeLink(label, `https://github.com/${repo}/issues/${number}`);
+}
+function tooltip(term) {
+  const wrapper = node("span", null, "term-wrap");
+  const button = node("button", term.name, "term");
+  const description = node("span", term.meaning, "tooltip");
+  const id = `term-${++tooltipId}`;
+  description.id = id;
+  description.setAttribute("role", "tooltip");
+  button.type = "button";
+  button.setAttribute("aria-describedby", id);
+  button.addEventListener("click", () => {
+    const open = wrapper.classList.toggle("open");
+    wrapper.classList.toggle("dismissed", !open);
+  });
+  button.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      wrapper.classList.remove("open");
+      wrapper.classList.add("dismissed");
     }
-
-    loadBoard().catch(() => {
-      document.querySelector("#board-status").textContent = "ボードを読み込めませんでした。再読み込みしてください。";
-    });
-  </script>
-  {% endif %}
+  });
+  button.addEventListener("blur", () => wrapper.classList.remove("dismissed", "open"));
+  wrapper.addEventListener("pointerleave", () => wrapper.classList.remove("dismissed"));
+  function fitTooltip() {
+    description.style.left = "0px";
+    const right = description.getBoundingClientRect().right;
+    if (right > document.documentElement.clientWidth - 12) {
+      description.style.left = (document.documentElement.clientWidth - 12 - right) + "px";
+    }
+  }
+  wrapper.addEventListener("pointerenter", fitTooltip);
+  wrapper.addEventListener("focusin", fitTooltip);
+  button.addEventListener("click", fitTooltip);
+  wrapper.append(button, description);
+  return wrapper;
+}
+function vocabulary(brief) {
+  const terms = new Map(standard.map(term => [term.name.toLowerCase(), term]));
+  for (const term of brief?.glossary ?? []) {
+    const name = term.name.toLowerCase();
+    if (!terms.has(name)) terms.set(name, term);
+  }
+  return terms;
+}
+function prose(tag, value, terms) {
+  const element = node(tag);
+  if (!terms.size) { element.textContent = value; return element; }
+  const names = [...terms.keys()].sort((a, b) => b.length - a.length)
+    .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .map(name => (/^[a-z0-9]/i.test(name) ? "(?<![a-z0-9_])" : "") + name +
+                 (/[a-z0-9]$/i.test(name) ? "(?![a-z0-9_])" : ""));
+  const pattern = new RegExp(names.join("|"), "giu");
+  let end = 0;
+  for (const hit of value.matchAll(pattern)) {
+    const term = terms.get(hit[0].toLowerCase());
+    if (!term) continue;
+    element.append(value.slice(end, hit.index), tooltip({...term, name:hit[0]}));
+    end = hit.index + hit[0].length;
+  }
+  element.append(value.slice(end));
+  return element;
+}
+function sourceLinks(section, brief) {
+  const links = node("div", null, "source-links");
+  for (const id of section.sources ?? []) {
+    const source = brief.sources.find(item => item.id === id);
+    if (source) links.append(safeLink(source.title, source.url));
+  }
+  return links;
+}
+function block(title) {
+  const section = node("section", null, "block");
+  section.append(node("h2", title));
+  app.append(section);
+  return section;
+}
+function facts(publication, terms, keys) {
+  const group = node("div", null, "facts");
+  for (const key of keys) {
+    const brief = publication.brief;
+    const item = brief[key];
+    const panel = node("article", null, "panel");
+    panel.append(node("h3", sectionLabels[key]));
+    if (item) {
+      if (item.name) panel.append(prose("p", item.name, terms), node("span", item.direction === "maximize" ? "大きいほど良い" : "小さいほど良い", "badge"));
+      if (item.format) panel.append(node("span", item.format === "notebook" ? "Notebook" : item.format.toUpperCase(), "badge"));
+      panel.append(prose("p", item.meaning, terms), sourceLinks(item, brief));
+    }
+    if (publication.gaps.includes(key) || publication.gaps.includes(key + ".evidence")) {
+      panel.append(node("p", item ? "出典の確認が必要" : "未確認", "muted"));
+    }
+    group.append(panel);
+  }
+  return group;
+}
+function overview(cards, publication, terms) {
+  const counts = node("div", null, "kpis");
+  for (const [key, label] of stages) {
+    const item = node("div", label, "kpi" + (key === "waiting_human" ? " waiting" : ""));
+    item.append(node("strong", cards.filter(card => card.stage === key).length));
+    counts.append(item);
+  }
+  app.append(counts);
+  const actions = block("自分の対応待ち");
+  const waiting = cards.filter(card => card.stage === "waiting_human");
+  if (!waiting.length) actions.append(node("p", "現在、対応待ちのタスクはありません。", "notice"));
+  const list = node("div", null, "stack");
+  for (const card of waiting) {
+    const panel = node("article", null, "panel waiting");
+    panel.append(issueLink(card, card.title), prose("p", card.next_action, terms));
+    list.append(panel);
+  }
+  actions.append(list);
+  if (publication) block("コンペの要点").append(facts(publication, terms, ["objective", "metric"]));
+}
+function tasks(cards, terms) {
+  const toolbar = node("div", null, "toolbar");
+  const search = node("input");
+  search.type = "search";
+  search.placeholder = "Issue・タイトル・次の作業";
+  search.setAttribute("aria-label", "タスクを検索");
+  search.value = state.query;
+  const label = node("label");
+  const waiting = node("input");
+  waiting.type = "checkbox";
+  waiting.checked = state.waiting;
+  label.append(waiting, "自分の対応待ちのみ");
+  toolbar.append(search, label);
+  const lanes = node("div", null, "kanban");
+  function update() {
+    state.query = search.value;
+    state.waiting = waiting.checked;
+    const query = state.query.trim().toLowerCase();
+    const filtered = cards.filter(card => [card.title, card.issue, card.next_action, card.run_id].some(text => text?.toLowerCase().includes(query)));
+    lanes.replaceChildren();
+    for (const [key, title] of stages) {
+      if (state.waiting && key !== "waiting_human") continue;
+      const items = filtered.filter(card => card.stage === key);
+      const lane = node("section", null, "lane" + (key === "waiting_human" ? " waiting" : ""));
+      const heading = node("h2", title);
+      heading.append(node("span", items.length));
+      lane.append(heading);
+      if (!items.length) lane.append(node("p", "該当タスクなし", "empty"));
+      for (const card of items) {
+        const item = node("article", null, "card");
+        const h3 = node("h3");
+        h3.append(issueLink(card, card.title));
+        item.append(h3, node("small", card.issue), prose("p", card.next_action, terms));
+        if (card.run_id) item.append(node("span", "Run " + card.run_id, "badge"));
+        lane.append(item);
+      }
+      lanes.append(lane);
+    }
+  }
+  search.addEventListener("input", update);
+  waiting.addEventListener("change", update);
+  app.append(toolbar, lanes);
+  update();
+}
+function glossary(brief, terms) {
+  app.append(node("p", "用語にマウスを重ねるか、Tab でフォーカスすると説明が表示されます。タップでも開けます。", "help"));
+  if (!brief) app.append(node("p", "コンペを選ぶと、登録されたコンペ固有・独自の用語も確認できます。", "help"));
+  for (const usage of ["competition", "custom", "standard"]) {
+    const entries = [...terms.values()].filter(term => term.usage === usage);
+    if (!entries.length) continue;
+    const group = node("div", null, "glossary");
+    for (const term of entries) {
+      const panel = node("article", null, "panel");
+      const h3 = node("h3");
+      h3.append(tooltip(term));
+      panel.append(h3);
+      if (brief && term.sources) panel.append(sourceLinks(term, brief));
+      group.append(panel);
+    }
+    block(usageLabels[usage]).append(group);
+  }
+}
+function sources(brief, terms) {
+  const list = node("div", null, "stack");
+  for (const source of brief.sources) {
+    const panel = node("article", null, "panel");
+    const title = node("h3");
+    title.append(safeLink(source.title, source.url));
+    panel.append(node("span", sourceLabels[source.kind] ?? "出典", "badge"), title);
+    panel.append(source.finding ? prose("p", source.finding, terms) : node("p", "確認内容は未記録", "muted"));
+    list.append(panel);
+  }
+  app.append(list);
+}
+function draw() {
+  const hash = location.hash.slice(1);
+  const view = Object.hasOwn(viewLabels, hash) ? hash : "overview";
+  const publication = state.data.competitions?.find(item => item.brief.slug === state.slug);
+  const brief = publication?.brief;
+  const terms = vocabulary(brief);
+  const cards = brief ? state.data.cards.filter(card => brief.repository &&
+    card.issue.split("#")[0].toLowerCase() === brief.repository.toLowerCase()) : state.data.cards;
+  for (const link of document.querySelectorAll(".nav a")) {
+    if (link.getAttribute("href") === "#" + view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  app.replaceChildren(node("h1", viewLabels[view], "section-title"), node("p", brief?.title ?? state.data.title, "sub"));
+  app.setAttribute("aria-busy", "false");
+  if (state.loadError) {
+    const error = node("p", "ボードを読み込めません。Cloudflare Access のログイン状態を確認し、再読み込みしてください。", "notice error");
+    error.setAttribute("role", "alert");
+    app.append(error);
+    return;
+  }
+  if (view === "overview") overview(cards, publication, terms);
+  if (view === "tasks") {
+    if (brief && !brief.repository) app.append(node("p", "コンペに GitHub リポジトリが設定されていません。", "notice"));
+    tasks(cards, terms);
+  }
+  if (view === "glossary") glossary(brief, terms);
+  if (view === "domain" || view === "sources") {
+    if (!brief) {
+      app.append(node("p", state.data.competitions?.length ? "左上でコンペを選択してください。" : "公開済みのコンペ情報がありません。", "notice"));
+    } else if (view === "domain") {
+      app.append(facts(publication, terms, Object.keys(sectionLabels)));
+      if (brief.questions.length) {
+        const questions = node("ul");
+        for (const question of brief.questions) questions.append(prose("li", question, terms));
+        block("未解決の質問").append(questions);
+      }
+    } else sources(brief, terms);
+  }
+}
+function addCompetitions() {
+  for (const {brief} of state.data.competitions ?? []) {
+    const option = node("option", brief.title);
+    option.value = brief.slug;
+    picker.append(option);
+  }
+  const requested = new URL(location.href).searchParams.get("competition");
+  if ([...picker.options].some(option => option.value === requested)) picker.value = requested;
+  else if (picker.options.length === 2) picker.selectedIndex = 1;
+  state.slug = picker.value;
+}
+picker.addEventListener("change", () => {
+  state.slug = picker.value;
+  const url = new URL(location.href);
+  url.searchParams.set("competition", state.slug);
+  history.replaceState(null, "", url);
+  draw();
+});
+window.addEventListener("hashchange", draw);
+{% if hosted %}
+fetch("/api/v1/board", {headers:{Accept:"application/json"}}).then(response => {
+  if (!response.ok) throw new Error("Board unavailable");
+  return response.json();
+}).then(data => {
+  state.data = data;
+  addCompetitions();
+  draw();
+}).catch(() => { state.loadError = true; draw(); });
+{% else %}
+addCompetitions();
+draw();
+{% endif %}
+</script>
 </body>
 </html>
