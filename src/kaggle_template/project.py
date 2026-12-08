@@ -3,12 +3,25 @@ import json
 from pathlib import Path
 
 from kaggle_template.board_client import request_board
-from kaggle_template.domain import CompetitionBrief, PublishedBrief, starter
+from kaggle_template.domain import STANDARD_TERMS, CompetitionBrief, PublishedBrief, starter
 from kaggle_template.kaggle import competition_slug
 
 
 def load(path: Path) -> CompetitionBrief:
     return CompetitionBrief.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def lookup_term(name: str, path: Path) -> dict:
+    normalized = name.strip().casefold()
+    for standard, definition in STANDARD_TERMS.items():
+        if standard.casefold() == normalized:
+            return {"name": standard, "meaning": definition, "usage": "standard"}
+    if path.is_file():
+        brief = load(path)
+        for term in brief.glossary:
+            if term.name.casefold() == normalized:
+                return term.model_dump()
+    raise ValueError(f"glossary term not found: {name}")
 
 
 def research(brief: CompetitionBrief) -> dict:
@@ -45,10 +58,15 @@ def main() -> None:
     check.add_argument("--require-ready", action="store_true")
     commands.add_parser("publish")
     commands.add_parser("schema")
+    glossary = commands.add_parser("glossary", help="Look up the definition of a single term")
+    glossary.add_argument("term")
     args = parser.parse_args()
     try:
         if args.command == "schema":
             print(json.dumps(CompetitionBrief.model_json_schema(), ensure_ascii=False, indent=2))
+            return
+        if args.command == "glossary":
+            print(json.dumps(lookup_term(args.term, args.brief), ensure_ascii=False))
             return
         if args.command == "init":
             brief = starter(competition_slug(args.competition).lower(), args.repo)

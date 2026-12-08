@@ -14,6 +14,8 @@ uv run --locked kaggle-project check --require-ready
 
 コンペ独自の列名や概念は `usage: "competition"`、プロジェクト独自の用語は `usage: "custom"` で登録する。一般的な機械学習用語はボードに組み込まれている。[Titanic の記入例](../examples/titanic.json)
 
+用語を1件だけ調べるには `uv run --locked kaggle-project glossary OOF` を使う。標準用語はボードと同じ定義を返す。コンペ固有の用語を参照する場合は、対象リポジトリから実行するか、`--brief <path>` を `glossary` の前に指定する。
+
 記入したファイルを Git で管理すると各 worktree が同じ定義を参照する。`kaggle-train` は現在のディレクトリに `competition.json` がある場合、必須項目と出典を検査してから学習する。別の場所から実行する場合は `--brief <path>` を渡す。
 
 ## Kaggle MCP のセットアップ
