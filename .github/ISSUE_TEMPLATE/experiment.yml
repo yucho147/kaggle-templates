@@ -2,6 +2,9 @@ name: Kaggle 実験
 description: 1つの仮説と比較条件を定義する
 title: "[実験] "
 body:
+  - type: markdown
+    attributes:
+      value: 起票後は Claude Code に `/kaggle-experiment owner/repo#番号` を渡します。実装・テスト・実行を担当し、必要に応じて Codex にレビューを依頼します。
   - type: textarea
     id: hypothesis
     attributes:

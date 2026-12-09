@@ -2,6 +2,8 @@
 
 Run Python through `uv run --locked`. The hosted task board stores cards in Cloudflare D1. GitHub Issues own experiment decisions and comparisons.
 
+Claude Code owns experiment implementation, testing, and execution by default. Codex prepares Issues and reviews committed changes. Follow an explicit user assignment when it overrides the default.
+
 ## Directory Structure
 
 - `.agents/skills/kaggle-experiment/SKILL.md` routes competition intake and Issue handoffs.

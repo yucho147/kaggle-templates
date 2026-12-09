@@ -1,6 +1,6 @@
 # Kaggle 実験テンプレート
 
-GitHub Issue で比較条件を定義し、Codex と Claude Code で実装・レビューを分担するためのテンプレートです。タスクボードは Cloudflare Workers で表示し、カードを D1 に保存します。サンプルと実験結果のスナップショットは単一 HTML にも出力できます。
+GitHub Issue で実験の比較条件を定義するテンプレートです。Claude Code が実装・テスト・学習実行を担当し、Codex が起票の整理と必要に応じた独立レビューを担当します。タスクボードは Cloudflare Workers で表示し、カードを D1 に保存します。サンプルと実験結果のスナップショットは単一 HTML にも出力できます。
 
 ## 最初のローカル実行
 
@@ -42,7 +42,7 @@ open outputs/task-board.html
 
 1. 新しいコンペのリポジトリで `uv run --locked kaggle-project init <コンペURL> --repo <owner/repo>` を実行する。生成される `competition.json` に公式資料を読んで確認した内容を記録する。コンペ固有・独自の用語もここに登録する。
 2. `uv run --locked kaggle-project check --require-ready` で確認し、[Issue フォーム](.github/ISSUE_TEMPLATE/experiment.yml) に仮説と比較条件をまとめる。共有ボードを利用する場合は `uv run --locked kaggle-project publish` で、概要・ドメイン知識・用語集・出典をボードに反映する。
-3. Codex では `$kaggle-experiment`、Claude Code では `/kaggle-experiment` に作成した Issue 番号を渡し、専用の worktree で実装する。
-4. コミットを確定してレビューへ渡し、状態が変わったら `kaggle-board set` でカードを更新する。
+3. Claude Code をコンペのリポジトリで開き、`/kaggle-experiment owner/repo#36` のように Issue を指定する。Claude Code が専用の worktree で実装・テストし、Issue に定めた条件で学習を実行する。
+4. 分割や評価指標を変更したときなどは、Claude Code の `kaggle-handoff` 出力を Codex に渡してコミットをレビューする。Claude Code が指摘対応や再実行を担当し、進捗は設定済みのボードに反映する。
 
 [Kaggle の解法調査・提出コマンド](docs/competition-start.md)、[Codex と Claude Code の引き継ぎ](docs/agent-workflow.md)、[Vast.ai のコマンド](docs/vast-ai.md) を利用できます。Vast.ai の自動投入・復旧と、データキャッシュの自動準備は [実行設計](docs/design.md) に残しています。

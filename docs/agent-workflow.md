@@ -10,7 +10,7 @@ Issue の本文が必要なときは `gh` で対象を1件に絞る。進捗や�
 gh issue view 36 --repo owner/repo --json number,title,body,url
 ```
 
-1つの Issue に worktree を1つ用意し、編集担当を1人にする。Codex または Claude Code のどちらが実装してもよい。小さな設定変更は担当者1人とテストで完結させる。分割、指標、提出処理を変更する場合は、必要に応じてもう一方に独立レビューを渡す。利用する役割は Codex の `experiment_reviewer` または Claude Code の `experiment-reviewer` の1つでよい。[Claude Code のサブエージェント](https://code.claude.com/docs/en/sub-agents)
+実装を始めるときは、コンペのリポジトリで Claude Code に `/kaggle-experiment owner/repo#36` を渡す。Claude Code が Issue ごとの worktree で実装・テスト・学習実行を担当する。小さな設定変更は Claude Code とテストで完結させる。検証データの分割、評価指標、提出処理を変更する場合などは、必要に応じて Codex に独立レビューを依頼する。
 
 引き継ぎには次の項目を使い、確認すべき証拠へ直接たどれる参照を添える。
 
@@ -32,7 +32,7 @@ uv run --locked --no-default-groups kaggle-handoff --issue 'owner/repo#36' \
   --evidence '.local/runs/issue36-a/metrics.json' --evidence 'pytest: passed'
 ```
 
-Claude Code が実装した変更を Codex CLI に渡す場合は、対象の worktree で、`HEAD` が引き継いだ SHA であることを確認してからレビューする。Codex が実装した場合は同じ一式を Claude Code の `experiment-reviewer` に渡せる。修正で `head` が変わったときは、元のレビュー対象 SHA と再確認する範囲を記録する。
+Codex でレビューするときは、対象の worktree で `HEAD` が引き継いだ SHA であることを確認する。確認事項を Claude Code に返し、修正や再テストを同じ担当に戻す。修正で `head` が変わったときは、元のレビュー対象 SHA と再確認する範囲を記録する。
 
 ```bash
 git rev-parse HEAD
